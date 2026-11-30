@@ -103,7 +103,7 @@ self.addEventListener('fetch', function (event) {
   /* 2. Images de Sac’Ados : cache d’abord */
   if (inScope && url.pathname.indexOf('laboratoire%20pixel%20art.png') !== -1) {
     event.respondWith(fetch(req, { cache: 'reload' }).then(function (res) {
-      if (res.ok) { caches.open(IMAGES).then(function (c) { c.put(req, res.clone()); }); }
+      if (res.ok) { var copy = res.clone(); caches.open(IMAGES).then(function (c) { return c.put(req, copy); }); }
       return res;
     }).catch(function () { return caches.match(req); }));
     return;
