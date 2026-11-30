@@ -3,7 +3,7 @@
    - CSS / JS / polices : copie en cache servie aussitôt, puis rafraîchie en arrière-plan.
    - Images : mises en cache au fur et à mesure qu’elles s’affichent (pas les 150 Mo d’un coup).
    À CHAQUE MODIFICATION DE CE FICHIER, augmenter VERSION. Pour index.html, css, js, images : rien à faire. */
-var VERSION = 'sacados-pwa-v2';
+var VERSION = 'sacados-pwa-v3';
 var SHELL = VERSION + '-shell';
 var RUNTIME = VERSION + '-runtime';
 var IMAGES = 'sacados-images'; /* garde le même nom entre versions : inutile de retélécharger les illustrations */
@@ -101,6 +101,13 @@ self.addEventListener('fetch', function (event) {
   }
 
   /* 2. Images de Sac’Ados : cache d’abord */
+  if (inScope && url.pathname.indexOf('laboratoire%20pixel%20art.png') !== -1) {
+    event.respondWith(fetch(req, { cache: 'reload' }).then(function (res) {
+      if (res.ok) { caches.open(IMAGES).then(function (c) { c.put(req, res.clone()); }); }
+      return res;
+    }).catch(function () { return caches.match(req); }));
+    return;
+  }
   if (inScope && (req.destination === 'image' || /\.(png|webp|jpe?g|gif|svg)$/i.test(url.pathname))) {
     event.respondWith(
       caches.open(IMAGES).then(function (cache) {
